@@ -1,9 +1,59 @@
-import example.pepita
+import profesionales.*
 
-describe "group of tests for pepita" {
+describe "Tests de la Etapa 1 - Servicios Profesionales" {
+    const sanMartin = new Universidad(provincia = "Buenos Aires", honorariosRecomendados = 3500)
+    const rosario = new Universidad(provincia = "Santa Fe", honorariosRecomendados = 2800)
+    const corrientes = new Universidad(provincia = "Corrientes", honorariosRecomendados = 4200)
+    const hurlingham = new Universidad(provincia = "Buenos Aires", honorariosRecomendados = 8800)
 
-  test "pepita has initial energy" {
-    assert.equals(100, pepita.energy())
-  }
+    const juana = new ProfesionalVinculado(universidad = rosario)
+    const melina = new ProfesionalAsociado(universidad = corrientes)
+    
+    const rocio = new ProfesionalLibre(
+        universidad = hurlingham, 
+        honorarios = 5000, 
+        provincias = #{"Santa Fe", "Córdoba", "Buenos Aires"}
+    )
+    
+    const luciana = new ProfesionalLibre(
+        universidad = rosario, 
+        honorarios = 3200, 
+        provincias = #{"Santa Fe", "Entre Ríos"}
+    )
 
+    const empresa = new Empresa(honorarioDeReferencia = 3500)
+
+    method initialize() {
+        empresa.contratar(juana)
+        empresa.contratar(melina)
+        empresa.contratar(rocio)
+        empresa.contratar(luciana)
+    }
+
+    test "Cantidad de profesionales que estudiaron en determinadas universidades" {
+        assert.equals(2, empresa.cuantosEstudiaronEn(rosario))
+        assert.equals(1, empresa.cuantosEstudiaronEn(hurlingham))
+        assert.equals(0, empresa.cuantosEstudiaronEn(sanMartin))
+    }
+
+    test "Profesionales caros (aquellos con honorarios mayores al de referencia)" {
+        assert.equals(#{rocio}, empresa.profesionalesCaros())
+    }
+
+    test "Universidades formadoras (sin repetidos)" {
+        assert.equals(#{rosario, corrientes, hurlingham}, empresa.universidadesFormadoras())
+    }
+
+    test "El profesional más barato de la empresa" {
+        assert.equals(juana, empresa.profesionalMasBarato())
+    }
+
+    test "Validación de si la empresa es de gente acotada" {
+        assert.that(empresa.esDeGenteAcotada())
+
+        luciana.agregarProvincia("Corrientes")
+        luciana.agregarProvincia("Misiones")
+
+        assert.notThat(empresa.esDeGenteAcotada())
+    }
 }
